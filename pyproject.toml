@@ -1,1 +1,35 @@
-CloudHarvestAgent/pyproject.toml
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/CloudHarvestAgent"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[project]
+authors = [ { name = "Cloud Harvest" } ]
+classifiers = [ "Programming Language :: Python :: 3.13" ]
+dependencies = [
+    "CloudHarvestCoreTasks @ git+https://github.com/Cloud-Harvest/CloudHarvestCoreTasks.git@0.10.1",
+    "Flask",
+    "PyYAML",
+    "flatten-json",
+    "gunicorn",
+    "pymongo",
+    "pytest",
+    "redis",
+    "requests"
+]
+description = "This is the Agent worker for CloudHarvest, responsible for executing tasks and managing resources."
+name = "CloudHarvestAgent"
+readme = "README.md"
+requires-python = ">=3.13"
+version = "0.3.0"
+
+[project.license]
+file = "LICENSE"
+
+[project.urls]
+homepage = "https://github.com/Cloud-Harvest/CloudHarvestAgent"
