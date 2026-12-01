@@ -76,9 +76,24 @@ def start_node_heartbeat(config: WalkableDict):
         with open('./pyproject.toml', 'rb') as meta_file:
             app_metadata = tomli.load(meta_file).get('project') or {}
 
-        from CloudHarvestCorePluginManager import Registry
+        from CloudHarvestCorePluginManager.plugins import REGISTRY
         node_name = platform.node()
         node_role = 'agent'
+
+        # Harvest is intended to run on Linux, but it can be run on other platforms.
+        # Both gethostbyname, getfqdn, and  platform.freedesktop_os_release can fail on some platforms,
+        # so we need to handle these gracefully.
+        try:
+            ip = gethostbyname(getfqdn())
+        except Exception as e:
+            logger.warning(f'Failed to get IP address: {e}')
+            ip = None
+
+        try:
+            os_name = platform.freedesktop_os_release().get('PRETTY_NAME')
+        except Exception as e:
+            logger.warning(f'Failed to get OS name: {e}')
+            os_name = None
 
         node_info = {
             "accounts": sorted([
@@ -87,17 +102,13 @@ def start_node_heartbeat(config: WalkableDict):
                 for account in config['platforms'][p].get('accounts') or []
             ]),
             "architecture": f'{platform.machine()}',
-            "available_chains": sorted(Registry.find(category='chain', result_key='name', limit=None)),
-            "available_tasks": sorted(Registry.find(category='task', result_key='name', limit=None)),
-            "available_templates": sorted([
-                f'{result["category"]}/{result["name"]}'
-                for result in
-                Registry.find(category='template_*', result_key='*', limit=None)
-            ]),
-            "ip": gethostbyname(getfqdn()),
+            "available_chains": sorted([k[1] for k in REGISTRY.keys() if k[0] == 'chain']),
+            "available_tasks": sorted([k[1] for k in REGISTRY.keys() if k[0] == 'task']),
+            "available_templates": sorted([f"{k[0]}/{k[1]}" for k in REGISTRY.keys() if k[0].startswith('template_')]),
+            "ip": ip,
             "heartbeat_seconds": heartbeat_check_rate,
             "name": node_name,
-            "os": platform.freedesktop_os_release().get('PRETTY_NAME'),
+            "os": os_name,
             "plugins": config.walk('plugins', []),
             "pid": config.walk('agent.pid'),
             "port": config.walk('agent.connection.port') or 8500,
@@ -216,10 +227,7 @@ def load_logging(log_destination: str = './app/logs/', log_level: str = 'info', 
 
     # If the logger exists, remove all of its existing handlers
     if new_logger.hasHandlers():
-        [
-            new_logger.removeHandler(handler)
-            for handler in new_logger.handlers
-        ]
+        new_logger.handlers.clear()
 
     from importlib import import_module
     lm = import_module('logging')

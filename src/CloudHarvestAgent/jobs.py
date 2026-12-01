@@ -161,10 +161,8 @@ class TaskChainQueue:
                         new_task = unformat_hset(new_task)
 
                         # Get the task chain configuration from the registry
-                        from CloudHarvestCorePluginManager.registry import Registry
-                        task_chain_class = Registry.find(result_key='cls',
-                                                         name=new_task['name'],
-                                                         category=new_task['category'])
+                        from CloudHarvestCorePluginManager.plugins import REGISTRY
+                        task_chain_class = REGISTRY.get((new_task['category'], new_task['name']), {}).get('definition')
 
                         if not task_chain_class:
                             logger.error(f'No task chain class found for {new_task["name"]}.')
@@ -176,7 +174,7 @@ class TaskChainQueue:
                         from copy import deepcopy
                         task_chain = task_chain_from_dict(
                             template_identifier=f"{new_task['category']}/{new_task['name']}",
-                            template=deepcopy(task_chain_class[0]),
+                            template=deepcopy(task_chain_class),
                             **new_task['config']
                         )
                         task_chain.agent = Environment.get('agent.name')

@@ -85,7 +85,7 @@ class Api:
             for code, default in response_fields:
                 result[code] = getattr(response, code, default)
 
-            return result
+        return result
 
     @staticmethod
     def safe_decode(response):
@@ -98,12 +98,10 @@ class Api:
         Returns
         (dict) The decoded response.
         """
-        result = None
         try:
             result = response.json()
 
-        except JSONDecodeError as e:
+        except Exception as e:
             result = f'Failed to decode response JSON: {e}'
 
-        finally:
-            return result
+        return result

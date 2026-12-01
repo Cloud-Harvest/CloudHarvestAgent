@@ -12,7 +12,7 @@ APP_NAME="${app_name^^}"
 
 # Default values for options
 debug=0
-conf="$base_path/$app_name/gunicorn_conf.py"
+conf="$base_path/src/$app_name/gunicorn_conf.py"
 
 # Default values for debug mode options
 host="127.0.0.1"
@@ -40,7 +40,7 @@ while [[ "$#" -gt 0 ]]; do
             echo "Debug Mode Options"
             echo "  --host <host>        Host to bind the application to (default: $host)"
             echo "  --port <port>        Port to bind the application to (default: $port)"
-            echo "  --pemfile <path>    Path to the PEM file for SSL (default: $pemfile)"
+            echo "  --pemfile <path>     Path to the PEM file for SSL (default: $pemfile)"
             exit 0
             ;;
         *) echo "Unknown parameter: $1"; exit 1 ;;
@@ -69,7 +69,7 @@ if [[ "$debug" -eq 1 ]]; then
     # Debug mode: Pass all parameters to the Python script
     source "$base_path/venv/bin/activate" \
     && echo "Starting in python debug mode..." \
-    && python "$base_path/$app_name" --host "$host" --port "$port" --pemfile "$pemfile" --debug
+    && python "$base_path/src/$app_name" --host "$host" --port "$port" --pemfile "$pemfile" --debug
 else
     # Production mode: Use Gunicorn
     source "$base_path/venv/bin/activate" \

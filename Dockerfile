@@ -1,4 +1,4 @@
-FROM python:3.14-trixie AS python
+FROM python:3.15-trixie AS python
 
 WORKDIR /src
 
