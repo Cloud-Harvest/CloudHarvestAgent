@@ -220,7 +220,8 @@ class TaskChainQueue:
                     logger.info(f'{redis_name} ({task_chain.template_identifier}) removed from the task pool with status: {final_status}')
 
             from time import sleep
-            logger.debug('queue worker cycle complete')
+            active_workers = sum(1 for task in self.tasks.values() if task['thread'].is_alive())
+            logger.debug(f'queue worker cycle complete (active/max: {active_workers} / {self.max_chains}, processed: {self.task_chains_processed})')
             sleep(self.queue_check_interval_seconds)
 
     def start(self) -> 'TaskChainQueue':
